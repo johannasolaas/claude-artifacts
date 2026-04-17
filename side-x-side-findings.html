@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIDE x SIDE — Agent Research Findings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f8f5ed;
+  --surface: #ffffff;
+  --text: #1a1710;
+  --text-muted: #6b6355;
+  --accent: #9a7b2d;
+  --accent-light: #f0e8d4;
+  --border: #e0dbd0;
+  --green: #3d7a45;
+  --green-bg: #e8f5e9;
+  --red: #b54040;
+  --red-bg: #fdeaea;
+  --blue: #3b6fa0;
+  --blue-bg: #e3eef7;
+  --teal: #2a7a6f;
+  --teal-bg: #e0f2f0;
+  --orange: #b5732a;
+  --orange-bg: #fef3e6;
+  --purple: #6b5ba0;
+  --purple-bg: #eee8f7;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --font-display: 'Instrument Serif', Georgia, serif;
+  --font-body: 'DM Sans', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  scroll-snap-type: y mandatory;
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+}
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+.slide {
+  min-height: 100dvh;
+  scroll-snap-align: start;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(24px, 5vw, 60px);
+  isolation: isolate;
+  position: relative;
+}
+
+.slide-inner {
+  width: 100%;
+  max-width: 960px;
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity .7s cubic-bezier(.16,1,.3,1), transform .7s cubic-bezier(.16,1,.3,1);
+}
+
+.slide.visible .slide-inner {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.slide.visible .slide-inner > * {
+  opacity: 0;
+  transform: translateY(18px);
+  animation: revealChild .6s cubic-bezier(.16,1,.3,1) forwards;
+}
+
+@keyframes revealChild {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.slide.visible .slide-inner > *:nth-child(1) { animation-delay: .05s; }
+.slide.visible .slide-inner > *:nth-child(2) { animation-delay: .13s; }
+.slide.visible .slide-inner > *:nth-child(3) { animation-delay: .21s; }
+.slide.visible .slide-inner > *:nth-child(4) { animation-delay: .29s; }
+.slide.visible .slide-inner > *:nth-child(5) { animation-delay: .37s; }
+.slide.visible .slide-inner > *:nth-child(6) { animation-delay: .45s; }
+.slide.visible .slide-inner > *:nth-child(7) { animation-delay: .53s; }
+.slide.visible .slide-inner > *:nth-child(8) { animation-delay: .61s; }
+.slide.visible .slide-inner > *:nth-child(9) { animation-delay: .69s; }
+.slide.visible .slide-inner > *:nth-child(10) { animation-delay: .77s; }
+
+h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.15; }
+h2 { font-family: var(--font-display); font-weight: 400; font-size: clamp(1.5rem, 3.5vw, 2.2rem); line-height: 1.2; margin-bottom: .6em; }
+h3 { font-family: var(--font-body); font-weight: 600; font-size: 1rem; letter-spacing: .02em; }
+
+.label {
+  font-family: var(--font-mono);
+  font-size: .72rem;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.muted { color: var(--text-muted); }
+
+/* Hero */
+.hero-box {
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: clamp(32px, 5vw, 56px);
+  background: var(--surface);
+  text-align: center;
+}
+.hero-box h1 { margin: .4em 0 .5em; }
+.hero-bullets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+  justify-content: center;
+  margin-top: 1.2em;
+  list-style: none;
+}
+.hero-bullets li {
+  font-size: .95rem;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hero-bullets li::before {
+  content: '';
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
+/* KPI grid */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-top: 20px;
+}
+.kpi-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: 20px 18px;
+  text-align: center;
+}
+.kpi-card .value {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  line-height: 1.1;
+  margin: 6px 0 4px;
+}
+.kpi-card .desc { font-size: .8rem; color: var(--text-muted); }
+.kpi-card.green .value { color: var(--green); }
+.kpi-card.blue .value { color: var(--blue); }
+.kpi-card.orange .value { color: var(--orange); }
+.kpi-card.teal .value { color: var(--teal); }
+.kpi-card.purple .value { color: var(--purple); }
+
+/* Adv cards */
+.adv-stack { display: flex; flex-direction: column; gap: 14px; }
+.adv-card {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+  transition: box-shadow .25s;
+}
+.adv-card:hover { box-shadow: 0 2px 12px rgba(0,0,0,.06); }
+.adv-card__label {
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  border-right: 1px solid var(--border);
+  background: rgba(0,0,0,.015);
+}
+.adv-card__label .num {
+  font-family: var(--font-mono);
+  font-size: .7rem;
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: .08em;
+}
+.adv-card__label .title {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  line-height: 1.25;
+}
+.adv-card__body {
+  padding: 20px 24px;
+  font-size: .9rem;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+.adv-card__body ul { margin-top: 6px; padding-left: 16px; }
+.adv-card__body ul li { margin-bottom: 3px; }
+
+/* Badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: .7rem;
+  font-weight: 600;
+  letter-spacing: .04em;
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+.badge-green { background: var(--green-bg); color: var(--green); }
+.badge-blue { background: var(--blue-bg); color: var(--blue); }
+.badge-orange { background: var(--orange-bg); color: var(--orange); }
+.badge-red { background: var(--red-bg); color: var(--red); }
+.badge-teal { background: var(--teal-bg); color: var(--teal); }
+.badge-purple { background: var(--purple-bg); color: var(--purple); }
+
+/* Callout */
+.callout {
+  border: 1.5px solid;
+  border-radius: var(--radius);
+  padding: 18px 22px;
+  margin-top: 16px;
+  font-size: .9rem;
+  line-height: 1.6;
+}
+.callout strong { display: block; margin-bottom: 4px; font-size: .95rem; }
+.callout-green { border-color: var(--green); background: var(--green-bg); color: #2a5a30; }
+.callout-blue { border-color: var(--blue); background: var(--blue-bg); color: #2a5075; }
+.callout-orange { border-color: var(--orange); background: var(--orange-bg); color: #8a5320; }
+.callout-teal { border-color: var(--teal); background: var(--teal-bg); color: #1e5a52; }
+
+/* Flow */
+.flow-steps { display: flex; flex-direction: column; gap: 0; margin-top: 14px; }
+.flow-step { display: flex; gap: 16px; position: relative; }
+.flow-step__marker { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; width: 36px; }
+.flow-step__dot { width: 12px; height: 12px; border-radius: 50%; background: var(--accent); flex-shrink: 0; margin-top: 6px; }
+.flow-step__line { width: 2px; flex: 1; background: var(--border); min-height: 20px; }
+.flow-step:last-child .flow-step__line { display: none; }
+.flow-step__content { padding-bottom: 22px; flex: 1; }
+.flow-step__content h3 { font-size: .92rem; margin-bottom: 4px; }
+.flow-step__content p { font-size: .85rem; color: var(--text-muted); line-height: 1.5; }
+
+/* Two col */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+/* Gap card */
+.gap-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: 20px 22px;
+}
+.gap-card .gap-title {
+  font-weight: 600;
+  font-size: .95rem;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.gap-card .gap-body {
+  font-size: .85rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+.gap-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+
+/* Quote */
+.quote-block {
+  border-left: 3px solid var(--accent);
+  padding: 12px 18px;
+  background: var(--surface);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  margin: 8px 0;
+}
+.quote-block q {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.05rem;
+  color: var(--text);
+  display: block;
+  margin-bottom: 6px;
+}
+.quote-block .attribution {
+  font-size: .8rem;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+/* Hypothesis table */
+.hyp-table { width: 100%; border-collapse: collapse; margin-top: 14px; }
+.hyp-table th {
+  font-family: var(--font-mono);
+  font-size: .7rem;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  text-align: left;
+  padding: 8px 14px;
+  border-bottom: 1.5px solid var(--border);
+}
+.hyp-table td {
+  padding: 12px 14px;
+  font-size: .88rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+  line-height: 1.5;
+}
+.hyp-table tr:last-child td { border-bottom: none; }
+.hyp-table td:first-child { font-weight: 500; color: var(--text); width: 42%; }
+.hyp-table td:nth-child(2) { width: 18%; }
+.hyp-table td:nth-child(3) { color: var(--text-muted); }
+
+/* Priority list */
+.priority-list { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+.priority-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: 16px 20px;
+}
+.priority-item .p-num {
+  font-family: var(--font-mono);
+  font-size: .75rem;
+  font-weight: 700;
+  color: var(--accent);
+  padding: 3px 8px;
+  background: var(--accent-light);
+  border-radius: 4px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.priority-item .p-body h3 { font-size: .93rem; margin-bottom: 3px; }
+.priority-item .p-body p { font-size: .84rem; color: var(--text-muted); line-height: 1.5; }
+
+/* Competitor pill row */
+.competitor-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.comp-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-size: .88rem;
+  font-weight: 500;
+}
+.comp-pill .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.comp-pill .dot.red { background: var(--red); }
+.comp-pill .dot.orange { background: var(--orange); }
+.comp-pill .dot.purple { background: var(--purple); }
+
+/* Chrome */
+.progress-bar {
+  position: fixed;
+  top: 0; left: 0;
+  height: 3px;
+  background: var(--accent);
+  z-index: 100;
+  transition: width .35s cubic-bezier(.16,1,.3,1);
+}
+.dot-nav {
+  position: fixed;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 100;
+}
+.dot-nav button {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  border: none;
+  background: var(--border);
+  cursor: pointer;
+  transition: all .25s;
+  padding: 0;
+}
+.dot-nav button.active { background: var(--accent); transform: scale(1.5); }
+.slide-counter {
+  position: fixed;
+  bottom: 18px;
+  right: 24px;
+  font-family: var(--font-mono);
+  font-size: .7rem;
+  color: var(--text-muted);
+  z-index: 100;
+}
+.hint {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-mono);
+  font-size: .7rem;
+  color: var(--text-muted);
+  opacity: 1;
+  transition: opacity 1s;
+  z-index: 100;
+}
+.hint.hide { opacity: 0; }
+
+@media (max-width: 640px) {
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  .adv-card { grid-template-columns: 1fr; }
+  .adv-card__label { border-right: none; border-bottom: 1px solid var(--border); }
+  .two-col { grid-template-columns: 1fr; }
+  .gap-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+<nav class="dot-nav" id="dotNav"></nav>
+<div class="slide-counter" id="slideCounter"></div>
+<div class="hint" id="hint">↓ scroll or press space</div>
+
+<!-- SLIDE 1: Title -->
+<section class="slide" data-slide="0">
+  <div class="slide-inner">
+    <div class="hero-box">
+      <p class="label">SIDE x SIDE Conference · April 14–16, 2026</p>
+      <h1>Agent Research Findings</h1>
+      <p class="muted" style="font-size:1.05rem;max-width:560px;margin:0 auto;">What agents actually do with search tools, why they stay on competing platforms, and what it would take to switch.</p>
+      <ul class="hero-bullets">
+        <li>19 agents interviewed</li>
+        <li>3 days of structured research</li>
+        <li>6 competing tools identified</li>
+        <li>4 hypotheses tested</li>
+        <li>Prepared by Johanna Solaas</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 2: The Strategic Reframe -->
+<section class="slide" data-slide="1">
+  <div class="slide-inner">
+    <p class="label">The biggest finding</p>
+    <h2>We're not competing with the MLS</h2>
+    <p class="muted" style="margin-bottom:20px;">Agents will always use the MLS — it has agent remarks, hotsheets, and coming soon listings that no platform can replicate. The real competition is the <strong>secondary collaboration tool</strong> agents use alongside it.</p>
+
+    <div class="competitor-row">
+      <div class="comp-pill"><span class="dot red"></span> RealScout</div>
+      <div class="comp-pill"><span class="dot orange"></span> HomeStack</div>
+      <div class="comp-pill"><span class="dot purple"></span> Zenlist</div>
+    </div>
+
+    <div class="callout callout-teal" style="margin-top:18px;">
+      <strong>The winning pitch</strong>
+      "Keep your MLS. Replace your RealScout."<br>
+      Agents are not being asked to abandon the MLS — they're being asked to upgrade the layer on top of it.
+    </div>
+
+    <div class="quote-block" style="margin-top:16px;">
+      <q>The secondary platform (HomeStack, RealScout, Zenlist) is where LP competes — not against the MLS.</q>
+      <span class="attribution">Susan Schall — Park46 Real Estate, Pleasanton CA</span>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 3: The Collaboration Loop -->
+<section class="slide" data-slide="2">
+  <div class="slide-inner">
+    <p class="label">Why agents stay on competing platforms</p>
+    <h2>The Collaboration Loop</h2>
+    <p class="muted" style="margin-bottom:4px;">Every agent we spoke to uses a secondary tool for the same reason: to close the loop between search and client feedback. Whichever platform owns this loop owns the agent.</p>
+
+    <div class="flow-steps" style="margin-top:24px;">
+      <div class="flow-step">
+        <div class="flow-step__marker"><div class="flow-step__dot"></div><div class="flow-step__line"></div></div>
+        <div class="flow-step__content">
+          <h3>Search in MLS</h3>
+          <p>Agent finds listings. MLS is non-negotiable for agent remarks, hotsheets, coming soon. This step never moves to LP.</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step__marker"><div class="flow-step__dot"></div><div class="flow-step__line"></div></div>
+        <div class="flow-step__content">
+          <h3>Send to client via secondary tool</h3>
+          <p>Agent pushes listings to the client through RealScout, HomeStack, or Zenlist. Saved searches + listing alerts live here.</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step__marker"><div class="flow-step__dot"></div><div class="flow-step__line"></div></div>
+        <div class="flow-step__content">
+          <h3>Client reacts</h3>
+          <p>Client likes/dislikes listings, leaves comments, views properties. This is the engagement signal agents need.</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step__marker"><div class="flow-step__dot"></div><div class="flow-step__line"></div></div>
+        <div class="flow-step__content">
+          <h3>Agent sees engagement data</h3>
+          <p>Agent reviews what clients viewed, liked, commented on. Property-level engagement, not just per-contact summary.</p>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step__marker"><div class="flow-step__dot"></div></div>
+        <div class="flow-step__content">
+          <h3>Agent follows up</h3>
+          <p>Informed by client signals, agent reaches back out. The loop completes. The platform that enables this owns retention.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout callout-orange" style="margin-top:4px;">
+      <strong>LP's gap</strong>
+      LP doesn't fully close this loop today. Comments on listings, per-property engagement data, and hotsheets are the missing pieces that keep agents on competing tools.
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 4: Feature Gaps -->
+<section class="slide" data-slide="3">
+  <div class="slide-inner">
+    <p class="label">What's keeping agents on RealScout &amp; HomeStack</p>
+    <h2>Feature Gaps</h2>
+    <p class="muted" style="margin-bottom:4px;">These features came up unprompted across multiple interviews. They are not wishlist items — they are the stated reasons agents won't switch.</p>
+
+    <div class="gap-grid">
+      <div class="gap-card">
+        <div class="gap-title"><span class="badge badge-red">Most cited</span> Comments on listings</div>
+        <div class="gap-body">Bidirectional comments between agent and client on specific listings. Mentioned by District Homes, Sasan, Letty, Andrew Ulmer. The single most consistently cited missing feature across all 3 days.</div>
+      </div>
+      <div class="gap-card">
+        <div class="gap-title"><span class="badge badge-orange">High</span> Per-property engagement data</div>
+        <div class="gap-body">Agents can see activity per contact in LP, but not aggregated per listing. RealScout and HomeStack both show which properties got the most views, saves, and reactions across all clients.</div>
+      </div>
+      <div class="gap-card">
+        <div class="gap-title"><span class="badge badge-orange">High</span> Hotsheets</div>
+        <div class="gap-body">Real-time or daily lists of new listings matching saved criteria. Letty (Aspire LA, 20 agents) is staying on RealScout specifically for this. Important for team-oriented brokerages.</div>
+      </div>
+      <div class="gap-card">
+        <div class="gap-title"><span class="badge badge-orange">High</span> Like / dislike on listings</div>
+        <div class="gap-body">Simple thumbs-up / thumbs-down interaction on listings. Letty listed this as a key RealScout feature. Reduces back-and-forth texting. Pairs with the engagement data gap above.</div>
+      </div>
+      <div class="gap-card">
+        <div class="gap-title"><span class="badge badge-blue">Medium</span> Preview before sending alerts</div>
+        <div class="gap-body">Agents want to review listing alerts before they go out to clients. Sasan (Laguna Hills) cited this as a key RealScout feature. Builds trust in the alert quality.</div>
+      </div>
+      <div class="gap-card">
+        <div class="gap-title"><span class="badge badge-blue">Medium</span> FUB sync on alert emails</div>
+        <div class="gap-body">Alert emails contain a lot of listing data, but most doesn't carry over to Follow Up Boss. Chris (San Antonio) flagged this as his main concern. Creates manual reconciliation work.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 5: Product Education Gap -->
+<section class="slide" data-slide="4">
+  <div class="slide-inner">
+    <p class="label">The #1 immediate opportunity</p>
+    <h2>Product education, not engineering</h2>
+    <p class="muted" style="margin-bottom:20px;">7+ of 19 agents needed more product education. Features that already exist in LP were unknown to them. This is a discoverability and onboarding problem — not a gap in the product.</p>
+
+    <div class="adv-stack">
+      <div class="adv-card">
+        <div class="adv-card__label">
+          <span class="num">UNKNOWN TO AGENTS</span>
+          <span class="title">Existing features</span>
+        </div>
+        <div class="adv-card__body">
+          <ul>
+            <li>New Construction filter</li>
+            <li>Advanced filters</li>
+            <li>Draw tool (same or better than Zenlist, per Evan Bliss)</li>
+            <li>Saved searches</li>
+            <li>Shared listings</li>
+            <li>Self-serve alerts for clients</li>
+            <li>Home Search in Presence (many had never seen it)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="two-col" style="margin-top:14px;">
+      <div class="quote-block">
+        <q>It's the only option available to them.</q>
+        <span class="attribution">Viviana Lahrs — District Homes, Berkeley CA<br>On why her team uses the MLS to search</span>
+      </div>
+      <div class="quote-block">
+        <q>A lot of the features I showed them — they didn't know existed.</q>
+        <span class="attribution">Johanna Solaas<br>After showing Evan Bliss LP's advanced filters + draw tool</span>
+      </div>
+    </div>
+
+    <div class="callout callout-green" style="margin-top:14px;">
+      <strong>Implication</strong>
+      District Homes (30 agents) is scheduling a support webinar just to learn about LP's collaboration features. There is likely a large pool of existing LP customers who would use Home Search in Presence today — if they knew it existed.
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 6: What's Working -->
+<section class="slide" data-slide="5">
+  <div class="slide-inner">
+    <p class="label">Positive signal</p>
+    <h2>What's already landing</h2>
+    <p class="muted" style="margin-bottom:20px;">Several agents responded strongly to LP's current product, often without being prompted. The product is further along than the adoption metrics suggest.</p>
+
+    <div class="adv-stack">
+      <div class="adv-card">
+        <div class="adv-card__label">
+          <span class="num">UI WINS</span>
+          <span class="title">Home Search in Presence</span>
+        </div>
+        <div class="adv-card__body">
+          Multiple agents reacted positively to the HSIP UI on first view. Rebecca Nemeth called it "much better than the MLS." Viviana Lahrs was ready to switch on the spot. Darlene Lopez is dropping ActivePipe and consolidating her entire workflow into HSIP.
+        </div>
+      </div>
+      <div class="adv-card">
+        <div class="adv-card__label">
+          <span class="num">DIFFERENTIATOR</span>
+          <span class="title">No account required</span>
+        </div>
+        <div class="adv-card__body">
+          Rebecca Nemeth called this out unprompted as "the thing buyers complain about most" with competing tools. No-account-required for client-facing search is a meaningful advantage over RealScout and HomeStack, which both require login. Worth surfacing in positioning.
+        </div>
+      </div>
+      <div class="adv-card">
+        <div class="adv-card__label">
+          <span class="num">PULL FACTOR</span>
+          <span class="title">One-platform consolidation</span>
+        </div>
+        <div class="adv-card__body">
+          Multiple agents (Rochelle Jones, anonymous Houston agent, Lisa, District Homes) want CRM + search + website in one place. The "all in one platform" pitch is resonating, especially for agents already paying for RealScout as a separate tool. One agent will cancel RealScout the day she joins SIDE.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 7: AI Search -->
+<section class="slide" data-slide="6">
+  <div class="slide-inner">
+    <p class="label">Acquisition lever</p>
+    <h2>AI search is the feature that gets agents to try LP</h2>
+    <p class="muted" style="margin-bottom:20px;">AI search came up unprompted in multiple conversations as a compelling reason to switch. It's not a nice-to-have — it's the hook that would get fence-sitters to open LP for the first time.</p>
+
+    <div class="two-col">
+      <div>
+        <div class="quote-block">
+          <q>AI language search with proof of work — that's what would make me switch.</q>
+          <span class="attribution">Sasan — Laguna Hills CA<br>Currently on RealScout</span>
+        </div>
+        <div class="quote-block" style="margin-top:10px;">
+          <q>I would love an AI search option. And is there a way to do image search to determine south-facing?</q>
+          <span class="attribution">Evan Bliss — Mosaik Real Estate, San Francisco CA<br>Currently on Zenlist + MLS</span>
+        </div>
+      </div>
+      <div>
+        <div class="gap-card" style="height:100%;">
+          <div class="gap-title">What agents want from AI search</div>
+          <div class="gap-body">
+            <ul style="padding-left:16px;margin-top:6px;">
+              <li style="margin-bottom:6px;"><strong>Natural language queries</strong> — describe what you want in plain English</li>
+              <li style="margin-bottom:6px;"><strong>Proof of work</strong> — transparency in how AI picked the results (Sasan's term)</li>
+              <li style="margin-bottom:6px;"><strong>Image-based search</strong> — infer attributes like south-facing that don't exist as MLS fields</li>
+              <li><strong>Smart filter defaults</strong> — AI suggests filters based on buyer preferences over time</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout callout-blue" style="margin-top:14px;">
+      <strong>Strategic note on sequencing</strong>
+      Susan Schall's clients set up more saved searches than she does — client-initiated search is as important as agent-created search. AI search that works for consumers (on the agent website) may drive adoption without requiring agent behavior change at all.
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 8: Hypothesis Scorecard -->
+<section class="slide" data-slide="7">
+  <div class="slide-inner">
+    <p class="label">Day 3 structured interviews</p>
+    <h2>Hypothesis scorecard</h2>
+    <p class="muted" style="margin-bottom:4px;">Day 3 used a structured interview guide (prepared by Raj Vegulla) to test 4 hypotheses from Days 1–2. All were confirmed or partially confirmed.</p>
+
+    <table class="hyp-table">
+      <thead>
+        <tr>
+          <th>Hypothesis</th>
+          <th>Verdict</th>
+          <th>Key evidence</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Awareness is the #1 barrier — agents don't know LP can replace their secondary tool</td>
+          <td><span class="badge badge-green">Confirmed</span></td>
+          <td>7+ agents needed education; Viviana uses MLS because it's "the only option"; District Homes didn't know about LP's collaboration features</td>
+        </tr>
+        <tr>
+          <td>The collaboration loop is the retention lever — agents stay on whichever platform completes search → alert → engagement → follow-up</td>
+          <td><span class="badge badge-green">Confirmed</span></td>
+          <td>District Homes, Andrew Ulmer, Susan Schall all use MLS → secondary tool → comments/engagement; District Homes switching criteria = bidirectional comments</td>
+        </tr>
+        <tr>
+          <td>Consolidation is the pull — agents want one platform for CRM + search + website</td>
+          <td><span class="badge badge-green">Confirmed</span></td>
+          <td>District Homes, Darlene Lopez, anonymous Houston agent, Lisa all motivated by the one-platform pitch</td>
+        </tr>
+        <tr>
+          <td>AI search is the acquisition lever — gets agents to try LP, exposing them to the full platform</td>
+          <td><span class="badge badge-teal">Partial</span></td>
+          <td>Sasan + Evan explicitly; resonated in early conversations; not directly tested in Day 3 structured interviews</td>
+        </tr>
+        <tr>
+          <td>The MLS is never the target — LP competes for the secondary collaboration slot</td>
+          <td><span class="badge badge-green">Confirmed</span></td>
+          <td>Susan said it explicitly; District Homes confirmed it; aggregated Q5 responses confirm structural MLS advantages LP can't replicate</td>
+        </tr>
+        <tr>
+          <td>Agents are the sole gatekeepers of search behavior</td>
+          <td><span class="badge badge-orange">Disproved</span></td>
+          <td>Susan's clients set up more saved searches than she does; Darlene's clients self-serve; consumer UX matters as much as agent tooling</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- SLIDE 9: Priorities -->
+<section class="slide" data-slide="8">
+  <div class="slide-inner">
+    <p class="label">What this means for the roadmap</p>
+    <h2>Feature priorities to win the secondary slot</h2>
+
+    <div class="priority-list">
+      <div class="priority-item">
+        <div class="p-num">P1</div>
+        <div class="p-body">
+          <h3>Comments on listings — bidirectional</h3>
+          <p>Most consistently cited missing feature across all 3 days. Named by District Homes, Sasan, Letty, Andrew Ulmer. This is the single biggest reason agents stay on RealScout over LP. Without it, LP doesn't close the collaboration loop.</p>
+        </div>
+      </div>
+      <div class="priority-item">
+        <div class="p-num">P1</div>
+        <div class="p-body">
+          <h3>Per-property engagement data</h3>
+          <p>Agents need to see which listings got the most views, saves, and reactions — aggregated across all clients, not just per-contact. Sasan and Susan Schall both cited this. Required to replace HomeStack and RealScout's analytics layer.</p>
+        </div>
+      </div>
+      <div class="priority-item">
+        <div class="p-num">P2</div>
+        <div class="p-body">
+          <h3>Hotsheets + like/dislike on listings</h3>
+          <p>Hotsheets are keeping Letty (Aspire LA, 20 agents) on RealScout. Like/dislike is a lightweight engagement primitive that feeds into the engagement data layer. These two features likely share infrastructure.</p>
+        </div>
+      </div>
+      <div class="priority-item">
+        <div class="p-num">P2</div>
+        <div class="p-body">
+          <h3>Preview before sending alerts + FUB sync fix</h3>
+          <p>Alert preview builds agent trust before anything goes to clients. FUB sync is a data completeness issue — agent workflow depends on LP data appearing in their CRM. Both are relatively contained fixes with high agent satisfaction payoff.</p>
+        </div>
+      </div>
+      <div class="priority-item">
+        <div class="p-num">P3</div>
+        <div class="p-body">
+          <h3>VOW / Back Office feed for Coming Soon listings</h3>
+          <p>Per Hayley Gibson (SIDE Partnerships Manager), this is the top technical blocker for SF-market agents. Structural MLS data gap — agents in competitive markets can't fully switch without coming soon coverage.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 10: Near-term wins -->
+<section class="slide" data-slide="9">
+  <div class="slide-inner">
+    <p class="label">What's next</p>
+    <h2>Near-term wins &amp; follow-ups</h2>
+    <p class="muted" style="margin-bottom:20px;">Several agents from the conference are actively moving toward LP. These are high-signal opportunities to close in the next few weeks.</p>
+
+    <div class="adv-stack">
+      <div class="adv-card">
+        <div class="adv-card__label">
+          <span class="num">HIGH PRIORITY</span>
+          <span class="title">Darlene Lopez</span>
+        </div>
+        <div class="adv-card__body">
+          Major League Properties, Yorba Linda CA. Already using LP consumer HST + ActivePipe to email 5,000 contacts monthly. Excited to move fully to Home Search in Presence and consolidate her workflow. HSIP demo scheduled — actively engaged.</div>
+      </div>
+      <div class="adv-card">
+        <div class="adv-card__label">
+          <span class="num">FOLLOW UP</span>
+          <span class="title">District Homes</span>
+        </div>
+        <div class="adv-card__body">
+          30-agent team in Berkeley CA (Rebecca Nemeth, Viviana Lahrs, Anna Bellomo, Nicole Nott, Andrew Ulmer). Multiple agents across 3 days confirmed interest. Anna + Nicole scheduling a webinar with LP Support on collaboration features. Matt Galvin coordinating. This brokerage could be a significant adoption case.</div>
+      </div>
+      <div class="adv-card">
+        <div class="adv-card__label">
+          <span class="num">MONITOR</span>
+          <span class="title">Anonymous Houston agent</span>
+        </div>
+        <div class="adv-card__body">
+          Team of 5, joining SIDE. Will cancel RealScout the day she onboards. Said LP offers everything she needs today. Watch for onboarding completion — potential case study if she follows through.</div>
+      </div>
+    </div>
+
+    <div class="callout callout-teal" style="margin-top:14px;">
+      <strong>The opportunity in 3 sentences</strong>
+      Agents aren't choosing the MLS over LP — they're choosing RealScout, HomeStack, and Zenlist for the collaboration layer on top of the MLS. LP's UI and consolidation pitch are already landing. Closing the collaboration loop (comments, engagement data, hotsheets) is the unlock that turns interested agents into active ones.
+    </div>
+  </div>
+</section>
+
+<script>
+class SlideEngine {
+  constructor() {
+    this.slides = [...document.querySelectorAll('.slide')];
+    this.current = 0;
+    this.total = this.slides.length;
+    this.progressBar = document.getElementById('progressBar');
+    this.dotNav = document.getElementById('dotNav');
+    this.counter = document.getElementById('slideCounter');
+    this.hint = document.getElementById('hint');
+    this.buildDots();
+    this.observeSlides();
+    this.bindKeys();
+    this.bindTouch();
+    this.update();
+    setTimeout(() => this.hint.classList.add('hide'), 4000);
+  }
+  buildDots() {
+    this.slides.forEach((_, i) => {
+      const btn = document.createElement('button');
+      btn.setAttribute('aria-label', `Slide ${i + 1}`);
+      btn.addEventListener('click', () => this.goTo(i));
+      this.dotNav.appendChild(btn);
+    });
+  }
+  observeSlides() {
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          this.current = +e.target.dataset.slide;
+          this.update();
+        }
+      });
+    }, { threshold: 0.5 });
+    this.slides.forEach(s => obs.observe(s));
+  }
+  bindKeys() {
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); this.next(); }
+      if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); this.prev(); }
+      if (e.key === 'Home') { e.preventDefault(); this.goTo(0); }
+      if (e.key === 'End') { e.preventDefault(); this.goTo(this.total - 1); }
+      this.hint.classList.add('hide');
+    });
+  }
+  bindTouch() {
+    let startY = 0;
+    document.addEventListener('touchstart', e => { startY = e.touches[0].clientY; }, { passive: true });
+    document.addEventListener('touchend', e => {
+      const diff = startY - e.changedTouches[0].clientY;
+      if (Math.abs(diff) > 50) diff > 0 ? this.next() : this.prev();
+      this.hint.classList.add('hide');
+    }, { passive: true });
+  }
+  goTo(i) { this.slides[i]?.scrollIntoView({ behavior: 'smooth' }); }
+  next() { this.goTo(Math.min(this.current + 1, this.total - 1)); }
+  prev() { this.goTo(Math.max(this.current - 1, 0)); }
+  update() {
+    this.progressBar.style.width = `${((this.current + 1) / this.total) * 100}%`;
+    this.counter.textContent = `${this.current + 1} / ${this.total}`;
+    [...this.dotNav.children].forEach((d, i) => d.classList.toggle('active', i === this.current));
+  }
+}
+document.addEventListener('DOMContentLoaded', () => new SlideEngine());
+</script>
+</body>
+</html>
